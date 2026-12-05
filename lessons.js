@@ -1,0 +1,105 @@
+/* Original, progressive Go teaching curriculum. Coordinates are zero-based [x,y].
+ * Move exercises ask a specific local question, not "find the global best move".
+ * Sources for instructional sequence: British Go Association, Teaching Go
+ * https://www.britgo.org/files/teaching/beginners.pdf and https://britgo.org/intro/intro2.html
+ * All positions and explanations below are original. */
+(function(root,factory) {
+  const data=factory();
+  if(typeof module === 'object' && module.exports) module.exports=data;
+  else root.GoLessons=data;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function(){
+  'use strict';
+  const levels=[
+    {id:'basics', title:'01 · 认识棋盘', description:'从落子、呼吸到第一次吃子。'},
+    {id:'survival', title:'02 · 让棋活下来', description:'看懂棋块、救棋、禁入点和两只眼。'},
+    {id:'tactics', title:'03 · 战术训练', description:'主动攻击、连接、切断和读棋。'},
+    {id:'strategy', title:'04 · 全局思维', description:'从一颗棋转向布局、地盘、官子和复盘。'}
+  ];
+  const lesson=(data)=>({size:9,black:[],white:[],turn:1,kind:'move',answers:[],...data});
+  const lessons=[
+    lesson({id:'first-move',level:'basics',title:'棋子住在交叉点',summary:'黑白轮流，一人一手。',
+      explanation:'棋子落在线与线的交叉点，而不是方格中间。黑棋先走，白棋再走。一旦落下，棋子不能随意移动；被吃掉才从棋盘拿走。',
+      black:[[4,4]],turn:2,question:'白棋轮到你了：请把白棋放在黑棋正右方的交叉点。',answers:[[5,4]],hint:'找黑棋右边最近的交叉点。',
+      success:'你放对了！下一轮应该由黑棋落子。',wrong:'请找黑棋正右方的交叉点，不是空格中间。',parentTip:'像排队一样：爸爸一下，希辰一下，谁也不插队。'}),
+    lesson({id:'liberty',level:'basics',title:'棋子的呼吸：气',summary:'只数上下左右，不数斜角。',white:[[4,4]],
+      explanation:'棋子旁边沿横线或竖线相连的空交叉点，叫作气。一枚位于棋盘中间的孤立棋子通常有四口气。',
+      question:'黑棋下一手要堵住白棋的一口气。请选任意一个直接相邻的点。',answers:[[3,4],[5,4],[4,3],[4,5]],
+      hint:'只沿棋盘的线找白棋的邻居。',success:'正确！这样白棋少了一口气。',wrong:'斜对角不算一口气，沿着线数一数。',parentTip:'把气想成棋子的呼吸门：上下左右各一个门。'}),
+    lesson({id:'capture-one',level:'basics',title:'第一颗俘虏',summary:'没有气的对方棋子会被提走。',black:[[4,3],[3,4],[4,5]],white:[[4,4]],
+      explanation:'白棋的上、左、下三个方向被黑棋占住，只剩一口气。堵上最后一个空点，就能吃掉白棋。围住斜角并不是吃子条件。',
+      question:'黑先：一步吃掉中央的白棋。',answers:[[5,4]],hint:'检查白棋的四个邻点，找到唯一空点。',success:'提子成功！白棋失去最后一口气。',wrong:'再看看白棋还剩哪一个呼吸门。',parentTip:'让希辰用手指逐个指气，再放最后一颗。'}),
+    lesson({id:'edge-capture',level:'basics',title:'边上的棋只有三口气',summary:'棋盘边界之外不算气。',black:[[3,0],[4,1]],white:[[4,0]],
+      explanation:'棋盘边缘没有外面的交叉点，边上的孤立棋子最多三口气。黑棋已经堵住白棋两口。',
+      question:'黑先：吃掉上边的白棋。',answers:[[5,0]],hint:'上边是棋盘尽头，不需要在那里落子。',success:'正确！棋盘边缘自然少一个方向。',wrong:'白棋只剩右边一个空点。',parentTip:'棋盘边缘像一堵墙，不需要再摆一颗棋来围。'}),
+    lesson({id:'corner-capture',level:'basics',title:'角上的棋只有两口气',summary:'利用棋盘两个边界。',black:[[0,1]],white:[[0,0]],
+      explanation:'一枚位于角落的孤立棋子只拥有两口气，因此只需要两颗敌方棋子就能围住它。',
+      question:'黑先：吃掉左上角白棋。',answers:[[1,0]],hint:'角上的两个邻点，其中一个已经有黑棋。',success:'正确，角上的白棋被提走了。',wrong:'寻找角落白子的另一个相邻空点。',parentTip:'请孩子比较：角、边、中央，哪里呼吸门最多？'}),
+    lesson({id:'capture-chain',level:'basics',title:'棋子手拉手',summary:'相连同色棋子共用气。',black:[[2,4],[3,3],[4,3],[3,5],[4,5]],white:[[3,4],[4,4]],
+      explanation:'沿着横线或竖线彼此相邻的同色棋子属于同一个棋块，一起数气。整个棋块没气，就一起被提走。',
+      question:'黑先：一步吃掉两枚相连的白棋。',answers:[[5,4]],hint:'把两颗白棋看成一只动物，寻找它最后的气。',success:'两颗白棋同时被提走！连接着的棋块共享呼吸。',wrong:'不要只数单颗棋，找整块棋唯一的空邻点。',parentTip:'让希辰把两只手牵起来，想象共用一扇呼吸门。'}),
+    lesson({id:'escape-atari',level:'survival',title:'只剩一口气：打吃',summary:'先救快被吃掉的棋。',black:[[4,4]],white:[[3,4],[4,3],[4,5]],
+      explanation:'一块棋只剩一口气时，处于打吃状态。往最后一口气延伸，并获得更多气，是最基础的逃跑方法。',
+      question:'黑先：救中央即将被吃掉的黑棋。',answers:[[5,4]],hint:'黑棋唯一剩下的空邻点在哪？',success:'黑棋连成一块，获得了新的气，暂时脱险。',wrong:'这一步没有增加被打吃黑棋的气，白棋下一手可能把它吃掉。',parentTip:'这叫救朋友：先别看能不能吃别人，先看自己是不是有危险。'}),
+    lesson({id:'connect',level:'survival',title:'把两块棋连起来',summary:'连接往往可以增加安全性。',black:[[3,4],[5,4]],white:[[3,3],[5,3]],
+      explanation:'同色棋子之间隔了一个空点时，还不是同一块。填入中间的点可以把它们连接，共享气，但并非每次都必须补。',
+      question:'黑先：只下一颗棋，把这两颗黑棋直接连成一块。',answers:[[4,4]],hint:'就找两颗黑棋正中间的交叉点。',success:'正确，两块棋正式连接。',wrong:'这一手没有同时和原来的两颗黑棋沿线相连。',parentTip:'像修一座桥，把两座小岛连起来。'}),
+    lesson({id:'diagonal',level:'survival',title:'斜着挨近不算连接',summary:'斜线不是棋盘上的通道。',black:[[3,3],[4,4]],
+      explanation:'斜对角的两枚同色棋子虽然看起来很近，仍是两个独立棋块。必须有横向或竖向连接路径。',
+      question:'黑先：只下一颗，让两枚斜着的黑棋成为同一个棋块。',answers:[[3,4],[4,3]],hint:'两个可能的拐角都能连接。',success:'好！你找到了一条沿棋盘线连接的路径。',wrong:'新的黑棋要同时沿线与这两颗黑棋相邻。',parentTip:'两间房斜着碰到，只碰到墙角，得走正门才能连通。'}),
+    lesson({id:'suicide',level:'survival',kind:'concept',title:'没有气的地方，不能乱下',summary:'本软件使用禁自杀规则。',white:[[4,3],[3,4],[5,4],[4,5]],
+      explanation:'中央空点被四枚有气的白棋围住。黑棋若下在正中央，既吃不到白棋，又没有自己的气，因此非法。如果落子能吃掉对方并获得气，则可能合法，下一课就会看到。',
+      question:'观察四颗白棋中间的空点：黑棋为什么不能直接进去？',hint:'落子后自己的气还有多少？先检查能不能吃掉任何白棋。',
+      success:'记住：先检查提子，再检查新棋块自身有没有气。',wrong:'',parentTip:'先问孩子：进去后门都关住，会不会还有办法开门？'}),
+    lesson({id:'capture-exception',level:'survival',title:'看似被包围，也可能合法',summary:'吃掉对方后获得气的落子并非自杀。',
+      black:[[4,2],[3,3],[5,3],[2,4],[3,5],[6,4],[5,5],[4,6]],white:[[4,3],[3,4],[5,4],[4,5]],
+      explanation:'黑棋外面包住了四颗白棋，每颗白棋仅剩中心的气。黑棋落入中心会先提掉四颗白棋，再获得气，因此是合法落子。',
+      question:'黑先：一步吃掉四颗白棋。',answers:[[4,4]],hint:'四颗白棋都共享同一个最后的空邻点，但它们没有彼此连成棋块。',
+      success:'正确！先提对方棋子，再判断自己的气。',wrong:'试找四颗白棋共同剩下的那一个气点。',parentTip:'不要背“被围住一定不能下”，让孩子看看先吃子以后空出来的路。'}),
+    lesson({id:'two-eyes',level:'survival',title:'两只真眼：让棋活下来',summary:'形成两处独立的真眼。',black:[[0,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1]],white:[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[5,1],[5,0]],
+      explanation:'一块棋如果有两处独立的真眼，对方无法在一手之内同时封住它们。眼是被己方棋子围住的空点或空间。本题中黑棋一手可以把上边的三个空点分成两个真眼。',
+      question:'黑先：下一颗棋，把上边的三个空点分成两个独立的真眼。',answers:[[2,0]],hint:'选三个空点中间那个。',success:'黑棋形成两只独立真眼，对方不能合法填掉任意一只。',wrong:'要留下两个彼此隔开的空点。',parentTip:'像有两个独立出口的房子，一次堵一个也堵不死。'}),
+    lesson({id:'ko',level:'tactics',title:'劫：不能马上反复吃回去',summary:'阻止棋局无限循环。',black:[[4,3],[3,4],[4,5]],white:[[4,4],[5,3],[6,4],[5,5]],
+      explanation:'黑棋提掉中央白棋后，新的黑棋也只剩一口气。如果白棋立即吃回去，就会重复刚才的整盘棋形。软件使用位置超级劫规则，禁止非停着落子重复先前的全盘棋形。',
+      question:'黑先：提掉中间白棋，形成一个劫。',answers:[[5,4]],hint:'中央白棋只有右边一口气。',success:'形成劫！此时白棋不能立即在刚空出的点吃回去，需先在别处落子改变棋形。',wrong:'先找中间那一颗被打吃的白棋。',parentTip:'游戏不能一直卡在重复吃同一颗棋，得先去别处下一步。'}),
+    lesson({id:'cut',level:'tactics',title:'切断：别让对方牵手',summary:'切断潜在的直接连接。',white:[[3,4],[5,4]],black:[[4,3]],
+      explanation:'两块敌棋如果中间只隔一格，你占据这个接点，就能阻止它们通过这个点直接连接；它们仍可能通过其他方向联络。',
+      question:'黑先：阻止两颗白棋直接在中间连接。',answers:[[4,4]],hint:'找两颗白棋中间的点。',success:'你阻止了白棋在这个点直接连接！',wrong:'想想白棋如果下一手连接，最直接会落在哪里。',parentTip:'这不是保证永远把两颗棋分开，而是先堵住它们眼前最短的桥。'}),
+    lesson({id:'double-atari',level:'tactics',title:'一手打吃两块棋',summary:'双打吃制造两处威胁。',black:[[3,3],[3,5],[5,3],[5,5]],white:[[3,4],[5,4]],
+      explanation:'当两块敌方棋各有两口气、其中一口气相同，堵上共用气点就能同时打吃两个棋块。对手通常难以用一手直接救下两处。',
+      question:'黑先：让左右两个白棋块都只剩一口气。',answers:[[4,4]],hint:'左右两颗白棋的气有没有共同点？',success:'漂亮，两块白棋同时被打吃！',wrong:'单独打吃一块还不够，寻找双方都相邻的空点。',parentTip:'一次制造两个问题，比只追一个敌棋更有效。'}),
+    lesson({id:'atari-not-capture',level:'tactics',title:'打吃不等于提子',summary:'剩一口气只是危险，并未被吃。',black:[[4,3],[3,4]],white:[[4,4]],
+      explanation:'白棋目前有两口气。再堵一口，白棋进入打吃，但只要它仍有一口气，就不能直接从棋盘移走。',
+      question:'黑先：让白棋只剩一口气，但还没把它提走。',answers:[[5,4],[4,5]],hint:'白棋右边或下方都可以。',success:'正确！白棋被打吃了，但仍留在棋盘上。',wrong:'只需堵住白棋剩下两口气之一。',parentTip:'提醒孩子，先别急着拿走白棋，门全关才吃掉。'}),
+    lesson({id:'ladder',level:'tactics',kind:'concept',turn:2,title:'征子：沿楼梯追赶',summary:'读出逃跑路线，不盲目追棋。',black:[[2,3],[3,2],[3,4],[4,2]],white:[[3,3]],
+      explanation:'征子也叫扭羊头：进攻方连续制造打吃，被追的棋可能沿阶梯形路线逃跑，进一步被逼向边界。但是远处如果有接应棋，征子可能失败。读棋时要把每一次落子、对方最佳逃跑和远方棋子一起考虑。',
+      question:'图中白棋被打吃。若它向右延伸，黑棋可以再从右侧打吃，逼白棋向下。试着在头脑中演算后续阶梯路线。',hint:'在脑中轮流走两三步，别只看自己下一手。',
+      success:'记住征子不是总能成功，必须读清全盘路线。',wrong:'',parentTip:'像预测迷宫里对方会走哪条路，不需要孩子马上学会长征子。'}),
+    lesson({id:'net',level:'tactics',kind:'concept',title:'枷：不必贴身追击',summary:'先封住逃跑范围。',black:[[2,4],[4,2],[5,5]],white:[[4,4]],
+      explanation:'枷又称网，核心是利用外围棋子限制对手的逃跑路线。与连续打吃相比，围网有时更有力。但图中只演示这种构思，并不是宣称白棋已必死的定式。',
+      question:'观察外围黑棋：如果白棋想逃远，你会优先考虑封住哪些方向？',hint:'先读白棋可能走向的空处，再看自己的棋能不能互相接应。',
+      success:'你开始从空间和方向而不是只从眼前的气思考。',wrong:'',parentTip:'像在四周织网，不一定每一步都紧贴鱼。'}),
+    lesson({id:'territory',level:'strategy',kind:'concept',title:'围棋目标不是吃最多棋',summary:'棋盘上保住的地盘才重要。',black:[[0,2],[1,2],[2,2],[2,1],[2,0]],white:[[6,6]],
+      explanation:'角落的一圈黑棋围出四个空点。这里演示封闭边界的几何概念，但实际对局还必须判断棋块是否活着、对方是否能侵入。围地是目标，吃棋往往只是手段。',
+      question:'试着指出左上角由棋盘两条边与黑棋围起来的四个空点。',hint:'找那些不穿过黑棋就无法走到外面的小区域。',
+      success:'你理解了围棋的目标：让自己的活棋和地盘总量超过对手。',wrong:'',parentTip:'和孩子用手指画围栏，围住的空地也很重要。'}),
+    lesson({id:'corner-opening',level:'strategy',kind:'concept',title:'金角、银边、草肚皮',summary:'角通常更容易围地。',size:13,black:[[3,3],[9,6],[6,10]],
+      explanation:'布局时角只需要围住两个开放方向，边需要三个，中央通常需要四个，所以多数情况下角更容易建立地盘。传统布局经常先占角、再向边发展、再看中央；但不是绝对规则。图中的棋子只用于比较空间位置。',
+      question:'假设投入相同数量的棋子，哪颗棋附近通常较容易利用棋盘两条边来围地？',hint:'看看棋盘四角有哪些天然的边界。',
+      success:'开局先考虑角、边，也要兼顾对手的位置。',wrong:'',parentTip:'用相同数量的积木搭围墙，靠墙角更省材料。'}),
+    lesson({id:'cut-and-shape',level:'strategy',title:'形状：弯曲的连接缺口',summary:'主动连接，避免被对方直接切断。',black:[[3,3],[3,4],[4,5]],white:[[4,3],[5,4],[3,5]],
+      explanation:'黑棋上方两颗和下方一颗斜着挨近。若占据它们之间的关键空点，可以直接将三颗棋连起来，并继续获得外面的气。',
+      question:'黑先：一步让三颗原有黑棋都处在同一个棋块中。',answers:[[4,4]],hint:'缺口在两颗黑棋形成的拐角附近。',success:'正确。虽然形状不一定最漂亮，但此手实现了题目指定的直接连接目标。',wrong:'寻找能够同时接触左侧黑棋块与下方黑棋的点。',parentTip:'高阶学习也先把“是否真的相连”判断清楚。'}),
+    lesson({id:'mutual-life',level:'strategy',kind:'concept',title:'双活：共同的空点',summary:'有的棋互相制约，双方都不能贸然进攻。',black:[[0,0],[1,0],[2,0],[2,1],[3,2],[0,3],[1,3],[2,3]],white:[[0,2],[1,2],[2,2],[3,0],[3,1]],
+      explanation:'双活是两块或多块相互牵制的活棋：双方通常都不愿意先填某些共同的气，因为先填可能让自己先被吃。图中左上黑棋与左侧第三横线的白棋共享两个气点；任一方先填一个气点，另一方即可在剩余点提子（假设外围局面稳定）。不能把所有共用空点自动算给某方。软件的面积估算不会自动判定复杂死活，最终需人工同意死子与归属。',
+      question:'实际对局遇到看似谁也吃不了谁的棋时，先停下来读双方的气，而不是认定谁包围谁。',hint:'尝试分别假想黑先与白先，比较结果。',
+      success:'识别双活需要读棋，不是看到共同气就可以下结论。',wrong:'',parentTip:'棋局里有时保持平衡就是正确策略，不用每次都争着进攻。'}),
+    lesson({id:'endgame-capture',level:'strategy',title:'官子：最后也要算一算',summary:'收官关注确定地盘和局部大小。',white:[[1,0]],black:[[0,0],[1,1]],
+      explanation:'官子是双方地盘范围逐渐确定后的边界收束。实际官子比较要考虑先手、后手、得失和全盘价值。本题只练习一道明确的局部清理：吃掉本就只剩一口气的白棋。',
+      question:'黑先：提掉上边白棋。',answers:[[2,0]],hint:'它只有右边的空点是气。',success:'白棋被提走。真正收官还要比较其他可走的地点是否更大。',wrong:'寻找白棋沿横线或竖线相邻的唯一空点。',parentTip:'少抢一处小地也可能换来更大的地，教孩子比较而不是只盯着吃子。'}),
+    lesson({id:'scoring',level:'strategy',kind:'concept',title:'停着、计分与贴目',summary:'双方都不想再走时结束。',black:[[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0]],white:[[8,5],[7,5],[6,5],[5,5],[5,6],[5,7],[5,8]],
+      explanation:'玩家可以选择停着，双方连续停着后进入终局。教学模式采用面积计算思路：计算己方存活棋子及围住的空点，白棋另加贴目作先后手补偿。真实终局须确认死子与地盘，未完成的局面估分只是参考。图中双方棋子都未必形成独立活棋。',
+      question:'观察黑白两方的区域：为什么不能只数吃下多少棋来判定胜负？',hint:'棋盘上还包含棋子与能够保住的空地区域。',
+      success:'你已具备开始完整9路对局的规则概念！下一步：对弈、复盘、再学习。',wrong:'',parentTip:'结束一局先祝贺孩子完成游戏，再一起数地，不用只讲输赢。'})
+  ];
+  return {levels,lessons};
+});

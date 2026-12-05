@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="棋语——从认识一口气到理解一盘棋。手机围棋学习与轻松对弈。">
+  <title>棋语 · 围棋学堂</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="lessons.js" defer></script>
+  <script src="records.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><b></b></div>
+        <div><div class="eyebrow">QIYU &nbsp; / &nbsp; GO STUDIO</div><h1>棋语<span class="title-light"> · 围棋学堂</span></h1></div>
+      </div>
+      <div class="profile-picker"><label for="profile">学习档案</label><select id="profile" aria-label="学习档案"><option value="personal">爸爸学习</option><option value="family">亲子学习</option></select></div>
+    </header>
+    <nav class="tabs main-tabs" aria-label="主导航">
+      <button type="button" class="tab active" data-view="play" aria-selected="true"><span class="nav-symbol">◉</span> 对弈</button>
+      <button type="button" class="tab" data-view="learn" aria-selected="false"><span class="nav-symbol">◇</span> 学习</button>
+      <button type="button" class="tab" data-view="history" aria-selected="false"><span class="nav-symbol">↺</span> 棋谱</button>
+    </nav>
+    <main id="main-content">
+      <section id="view-play" aria-label="围棋对弈" class="view active">
+        <div class="game-layout">
+          <article class="game-card">
+            <div class="setup-row">
+              <div class="field"><label for="mode">对弈模式</label><select id="mode"><option value="ai">人机对弈</option><option value="local">同屏双人</option></select></div>
+              <div class="field"><label for="board-size">棋盘</label><select id="board-size"><option value="9">9 路</option><option value="13">13 路</option><option value="19">19 路</option></select></div>
+              <div class="field"><label for="difficulty">棋力</label><select id="difficulty"><option value="easy">入门</option><option value="medium">普通</option><option value="hard">挑战</option></select></div>
+            </div>
+            <div class="game-toolbar board-status">
+              <div id="turn" class="turn-status" aria-live="polite"><span class="stone-icon black"></span><strong>黑棋先行</strong></div>
+              <div id="captures" class="capture-status">提子 · 黑 0 / 白 0</div>
+            </div>
+            <div class="board-wrap"><div id="board" class="board" aria-label="围棋棋盘"></div></div>
+            <div class="board-meta"><span id="board-caption">点交叉点落子</span><span id="move-count">第 0 手</span></div>
+            <div class="game-controls">
+              <button id="undo" type="button" class="btn">↶ 悔棋</button>
+              <button id="hint" type="button" class="btn secondary">✧ 提示</button>
+              <button id="pass" type="button" class="btn">停一手</button>
+              <button id="scoring" type="button" class="btn">估算</button>
+            </div>
+            <div id="feedback" class="feedback" role="status" aria-live="polite">黑棋先走，一人一手。慢慢下，不急。</div>
+            <div class="row game-footer"><button id="new-game" type="button" class="btn primary grow">＋ 开新一局</button><button id="resume-game" type="button" class="btn">恢复棋局</button></div>
+          </article>
+          <aside class="stack play-side">
+            <article class="coach-card">
+              <div class="eyebrow">YOUR GO COACH</div>
+              <h3><span class="coach-mark" aria-hidden="true">✧</span> 我的围棋教练</h3>
+              <div id="coach" aria-live="polite">先认识气、提子与禁入点；局中点「提示」看看该如何思考。</div>
+            </article>
+            <article class="card tip-card">
+              <div class="section-title"><h3>先记住三件事</h3><span class="chip">规则速记</span></div>
+              <div class="quick-tip"><span class="tip-number">01</span><div><strong>轮流落子</strong><p>黑棋走完，才到白棋。</p></div></div>
+              <div class="quick-tip"><span class="tip-number">02</span><div><strong>上下左右是气</strong><p>斜线相连不算气，也不算连接。</p></div></div>
+              <div class="quick-tip"><span class="tip-number">03</span><div><strong>没气才提子</strong><p>先看整个相连棋串，再决定是否吃掉。</p></div></div>
+              <button type="button" class="btn secondary full-width" data-view="learn">从第一课开始 →</button>
+            </article>
+            <p class="privacy-note"><span class="live-dot"></span> 棋局优先保存在当前浏览器；可主动导出，不需要注册。</p>
+          </aside>
+        </div>
+      </section>
+      <section id="view-learn" aria-label="围棋课程" class="view" hidden>
+        <div class="section-heading"><div><div class="eyebrow">LEARNING PATH</div><h2>从零开始，理解围棋。</h2><p class="muted">看懂规则，再逐渐学习攻守与棋形。</p></div><span id="lesson-progress" class="chip">学习进度</span></div>
+        <div class="learn-layout">
+          <article class="card lesson-workspace">
+            <div class="section-title"><h3 id="lesson-title">从第一课开始</h3><span class="badge">互动棋题</span></div>
+            <div id="lesson-content" class="lesson-content">请在课程列表选择一个主题。</div>
+            <div class="board-wrap lesson-board-wrap"><div id="lesson-board" class="board" aria-label="练习棋盘"></div></div>
+            <div id="lesson-feedback" class="feedback" role="status" aria-live="polite">根据题目点击棋盘，试着找出正确的落子点。</div>
+            <div class="row"><button type="button" id="lesson-hint" class="btn secondary grow">✧ 查看提示</button><button type="button" id="lesson-next" class="btn primary grow">下一课 →</button></div>
+          </article>
+          <div id="lessons" class="lesson-list" aria-label="课程列表"></div>
+        </div>
+      </section>
+      <section id="view-history" aria-label="棋谱与复盘" class="view" hidden>
+        <div class="section-heading"><div><div class="eyebrow">GAME JOURNAL</div><h2>每一步，都有迹可循。</h2><p class="muted">找回棋局，回看关键落点，向 GPT 请教。</p></div></div>
+        <div class="history-layout">
+          <div class="stack">
+            <article class="card"><div class="section-title"><h3>我的棋谱</h3><span class="badge">本机记录</span></div><div id="learning-summary" class="learning-summary helper-text" aria-live="polite"></div><div id="history" class="history-list" aria-label="棋局列表"></div><div id="replay" class="replay-area" aria-label="棋局复盘"></div></article>
+            <article class="card"><div class="section-title"><h3>棋局交接</h3><span class="chip">跨设备</span></div><p class="helper-text">生成棋局代码，发送给另一设备的棋友；对方复制代码并导入即可继续读盘。它不是自动联网对弈。</p><textarea id="transfer-code" rows="4" spellcheck="false" placeholder="棋局代码会在这里生成；也可以粘贴收到的代码。" aria-label="棋局交接代码"></textarea><div class="row"><button type="button" id="share-code" class="btn secondary grow">生成代码</button><button type="button" id="import-code" class="btn grow">导入代码</button></div></article>
+          </div>
+          <article class="coach-card tutor-export"><div class="eyebrow">AI REVIEW</div><h3><span class="coach-mark">✧</span> 和 GPT 一起复盘</h3><p class="helper-text">把棋谱与学习提示词一起交给 GPT，就可以追问「为什么这里不能落子？」「我有哪些棋串没气？」</p><button type="button" id="copy-prompt" class="btn primary full-width">复制棋谱与提问提示词</button><div class="export-divider"></div><div class="row"><button type="button" class="btn grow" id="export-sgf">导出 SGF</button><button type="button" class="btn grow" id="export-json">导出 JSON</button></div><button type="button" class="btn secondary full-width" id="export-data">导出完整学习档案</button><div id="record-status" role="status" class="helper-text muted" aria-live="polite">记录状态：待载入</div></article>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>棋语 · 一步一悟</span><span>让围棋成为日常</span></footer>
+  </div>
+  <noscript><p class="notice error">请开启 JavaScript 以使用围棋学堂。</p></noscript>
+</body>
+</html>

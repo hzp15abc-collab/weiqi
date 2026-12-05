@@ -1,0 +1,14 @@
+{
+  "name": "weiqi-go-academy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first Go learning academy",
+  "scripts": {
+    "test": "node --test tests/*.test.js tests/integration-*.cjs",
+    "start": "node server.js",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
