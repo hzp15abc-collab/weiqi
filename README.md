@@ -21,5 +21,8 @@ npm start
 - [迭代台账](docs/ITERATION-LOG.md)
 - [下一阶段路线](docs/ROADMAP.md)
 
+## 自动测试
+[GitHub Actions](https://github.com/hzp15abc-collab/weiqi/actions) 每次提交执行 Node 规则/集成测试及真实 Chromium 浏览器回归。首次完整通过的[运行记录与截图](https://github.com/hzp15abc-collab/weiqi/actions/runs/47490341169)。
+
 ## 当前版本
 首个本地优先候选版。目标：9/13/19路对弈、交互课程、同机真人、棋谱回放、学习档案和复盘交接。最终发布平台与后端选型待验证，不包含已建立的云数据库或实时远程房间。

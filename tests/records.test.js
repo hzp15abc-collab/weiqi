@@ -45,7 +45,7 @@ test('failed storage write stays consistent in memory',()=>{
   storage.recover();r.save(g);assert.equal(r.storageStatus().persistent,true);assert.equal(records(storage).load().game.moves.length,4);
 });
 test('portable JSON and game code round-trip including unicode metadata',()=>{
-  const r=records();const g=game(), meta={mode:'human',title:'爸爸与希辰'};
+  const r=records();const g=game(), meta={mode:'human',title:'爸爸与孩子'};
   const decoded=r.decode(r.encode(g,meta));assert.deepEqual(decoded.game.serialize(),g.serialize());assert.equal(decoded.meta.title,meta.title);
   const imported=r.importJSON(r.exportJSON(g,meta));assert.deepEqual(imported.game.serialize(),g.serialize());assert.match(r.exportSGF(g),/;B\[ee\];W\[cd\];B\[\]/);
   assert.throws(()=>r.decode('bad'));assert.throws(()=>r.importJSON('{}'));
@@ -57,4 +57,10 @@ test('GPT prompt contains board coordinates, turn history and SGF',()=>{
 test('bounded attempt details and unsafe arbitrary IDs rejected',()=>{
   const r=records();for(let i=0;i<15;i++)r.attempt('x',i%2===0,{reason:'a'.repeat(300)});
   const data=r.stats().lessons.x;assert.equal(data.attempts,15);assert.equal(data.recent.length,10);assert.equal(data.recent[0].reason.length,200);assert.throws(()=>r.attempt('__proto__',true));
+});
+test('long-term local history is not silently pruned at 30 records',()=>{
+  const r=records(), ids=[];
+  for(let i=0;i<35;i++)ids.push(r.save(new GoEngine(9),{id:r.newId()}));
+  assert.equal(r.list().length,35);
+  assert.ok(r.loadGame(ids[0]));
 });

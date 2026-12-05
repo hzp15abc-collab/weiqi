@@ -49,7 +49,15 @@
 | 棋谱/学习档案 | 通过 | `integration-records.cjs`：本机记录、刷新、进度/错题、身份隔离、JSON、SGF、手动对局码、GPT提示词、导入错误与存储状态。 |
 | DOM 控制器 | 通过（代码级） | `integration-controller.cjs`：执行真实JS并模拟课堂落子、同机双人、AI异步、双停、撤销、19路确认、复盘、恢复、剪贴板、身份切换；不替代浏览器测试。 |
 | 页面与资产 | 通过（静态） | `integration-shell.cjs`：关键 DOM ID、加载顺序、手机 viewport、响应式、动效与诚实同步说明。 |
-| 实际浏览器/手机视觉与触控 | 待验证 | 当前工作环境浏览器二进制不可用；不能把代码级或静态检查当作实机测试。本轮先提交 GitHub、不部署。 |
+| Chromium 浏览器回归 | 通过 | GitHub Actions 运行 #2：真实 Chromium 执行课程正误反馈、对弈、撤销、刷新、交接码、身份隔离及 320/390/768/1440px 响应式测试；截图已产出并审阅。 |
+| 实际 iPhone/iPad Safari | 待验证 | CI 浏览器测试不等于真机；部署阶段再验收实际触控与 Safari。 |
 | 实时联网与云同步 | 未实现 | 手动对局码和 GPT 交接可用，不宣称后台自动读取或远程实时对战。 |
 
 多轮返工已修复：双活课示意、征子课轮次；从历史恢复后 active 记录不更新、旧棋谱快照滞留、两身份摘要串档、普通难度恢复和四阶段课列分组。代码级事件回归已覆盖上述关键状态。
+
+### GitHub CI 反馈循环
+
+- [运行 #1](https://github.com/hzp15abc-collab/weiqi/actions/runs/47490288108)：单元与集成测试通过，但 ubuntu-latest 升级为 26.04 后 Playwright 浏览器依赖不兼容。
+- 修复：固定已支持的 Ubuntu 24.04 runner；不跳过浏览器任务。
+- [运行 #2](https://github.com/hzp15abc-collab/weiqi/actions/runs/47490341169)：test、browser 均通过；[真实截图 ZIP](https://github.com/hzp15abc-collab/weiqi/actions/runs/47490341169/artifacts/15920615204)。
+- 两张 390px 截图已复核，棋盘、选择器、课程信息与操作按钮清晰。仍需真实移动 Safari 验证。
